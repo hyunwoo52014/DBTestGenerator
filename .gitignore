@@ -1,0 +1,12 @@
+# folder
+
+/target
+/src/test/*
+
+# file
+
+*.log
+.classpath
+.project
+.factorypath
+.settings
