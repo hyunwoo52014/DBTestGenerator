@@ -1,18 +1,51 @@
 package service;
 
-import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.stereotype.Service;
 
 import mapper.CreateMapper;
+import model.TableColumn;
 
-@Service(value = "CreateService")
+@Service
 public class CreateService {
 	
-	@Autowired
 	CreateMapper mapper;
+
+	public CreateService(CreateMapper mapper) {
+		this.mapper = mapper;
+	}
 	
-	public void createDataBase (String dataBaseName) {
+	Logger logger = LoggerFactory.getLogger(CreateService.class);
+	
+	public int createDataBase (String dataBaseName) {
+		logger.info(">>> createDataBase");
 		String sql = "";
-		this.mapper.createExecutor(sql);
+		int result = this.mapper.createExecutor(sql);
+		logger.info("<<< createDataBase");
+		return result;
+	}
+	
+	public int createTable (String tableName, List<TableColumn> columns) {
+		logger.info(">>> createTable");
+		StringBuilder builder = new StringBuilder();
+		for(TableColumn column : columns) {
+			builder.append(column.getColumnName() + " " + 
+						   column.getColumnType() + "(" + column.getLength() + ")"
+						   + ","
+			);
+		}
+		builder.deleteCharAt(builder.length()-1);
+		String sql = "CREATE TABLE " + tableName + "("
+				+ builder.toString()
+				+ ")";
+		int result = this.mapper.createExecutor(sql);
+		logger.info("<<< createTable");
+		return result;
 	}
 }

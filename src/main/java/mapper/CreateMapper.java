@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
-import model.TableColumnModel;
+import model.TableColumn;
 
 @Mapper
 public interface CreateMapper {
