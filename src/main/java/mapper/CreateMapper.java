@@ -1,14 +1,12 @@
 package mapper;
 
-import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
-
-import model.TableColumn;
 
 @Mapper
 public interface CreateMapper {
 	
 	public int createExecutor(String sql);
-	public int insertData(String targetDatabase, String tableName, String columnName, List<?> datas);
+	public int insertData(Map<String, Object> params);
 }

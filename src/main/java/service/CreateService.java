@@ -1,16 +1,14 @@
 package service;
 
+import java.util.HashMap;
+import java.util.Map;
 
-import java.util.List;
-
-import org.apache.ibatis.annotations.Mapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.stereotype.Service;
 
 import mapper.CreateMapper;
-import model.TableColumn;
 
 @Service
 public class CreateService {
@@ -23,29 +21,33 @@ public class CreateService {
 	
 	Logger logger = LoggerFactory.getLogger(CreateService.class);
 	
-	public int createDataBase (String dataBaseName) {
-		logger.info(">>> createDataBase");
-		String sql = "";
-		int result = this.mapper.createExecutor(sql);
-		logger.info("<<< createDataBase");
+	public String createExecute (String targetSQL) {
+		logger.info(">>> createExecute");
+		int resultCode = this.mapper.createExecutor(targetSQL);
+		logger.info("<<< createExecute");
+		String result = "DONE";
+		if(resultCode < 0) {
+			return "FAIL";
+		}
 		return result;
 	}
 	
-	public int createTable (String tableName, List<TableColumn> columns) {
-		logger.info(">>> createTable");
-		StringBuilder builder = new StringBuilder();
-		for(TableColumn column : columns) {
-			builder.append(column.getColumnName() + " " + 
-						   column.getColumnType() + "(" + column.getLength() + ")"
-						   + ","
-			);
+	public String insertData(String tableName, String columns, String datas) {
+		logger.info(">>> insertData");
+		int resultCode = -1;
+		try {
+			Map<String, Object> params = new HashMap();
+			params.put("tableName", tableName);
+			params.put("columns", columns.split(","));
+			params.put("values", datas.split(","));
+			resultCode = this.mapper.insertData(params);
+		} catch (Exception e) {
+			logger.error(e.getMessage());
 		}
-		builder.deleteCharAt(builder.length()-1);
-		String sql = "CREATE TABLE " + tableName + "("
-				+ builder.toString()
-				+ ")";
-		int result = this.mapper.createExecutor(sql);
-		logger.info("<<< createTable");
-		return result;
+		logger.info("<<< insertData");
+		if(resultCode < 0) {
+			return "FAIL";
+		}
+		return "SUCCESS";
 	}
 }

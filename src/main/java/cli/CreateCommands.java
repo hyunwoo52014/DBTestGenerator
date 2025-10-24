@@ -18,13 +18,13 @@ import model.TableColumn;
 import service.CreateService;
 
 @ShellComponent
-@Command(group = "My Commands") // Optional: group commands for better organization
-public class CreateTableCLI {
+@Command(group = "CreateCommands") // Optional: group commands for better organization
+public class CreateCommands {
 
 	private Logger logger = LoggerFactory.getLogger(this.getClass());	
 	private final CreateService createService;
 	
-	public CreateTableCLI(CreateService createService) {
+	public CreateCommands(CreateService createService) {
 		this.createService = createService;
 	}
 	
@@ -43,28 +43,21 @@ public class CreateTableCLI {
         return num1 + num2;
     }
     
-    @Command(command = "createTable", description = "create Something for database")
-    public String createCommand(String tableName) {
-    	String result = "Done";
-    	List<TableColumn> columnList = new ArrayList<>();
-    	Scanner scanner = new Scanner(System.in);
-    	while(scanner.hasNext()) {
-    		String inputLine = scanner.nextLine();
-    		String[] abc = inputLine.split(" ");
-    		if(abc[0].equalsIgnoreCase("exit")) {
-    			break;
-    		}
-    		logger.info("inputLine : " + inputLine);
-    		columnList.add(new TableColumn(abc[0], abc[1], abc[2]));
-
-    	}
-    	
-    	int resultCode = createService.createTable(tableName, columnList);
-    	
-    	if(resultCode < 0) {
-    		return "ERROR";
-    	}
-    	
+    @Command(command = "createExecute", description = "Create Something for database")
+    public String createCommand(String createSQL) {
+    	String result = createService.createExecute(createSQL);
     	return result;
     }
+    
+    @Command(command = "insert" , description = "Insert Data to Specific Table")
+    public String insertTable(
+    		@Option(longNames = "table", shortNames = 't', required = true, description = "target Table Name") String tableName,
+    		@Option(longNames = "columns", shortNames= 'c', required = true, description = "target Columns Name, seperate comma") String columns,
+    		@Option(longNames = "datas", shortNames = 'd', required = true, description = "insert Data line, seperate comma") String data
+    		) {
+    		
+    	String result = createService.insertData(tableName, columns, data);
+		return result;
+    }
+    
 }

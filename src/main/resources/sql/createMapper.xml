@@ -6,6 +6,20 @@
 	${sql}
 </select>
 
-
+<insert id="insertData" parameterType="Map">
+	INSERT INTO
+		${tableName}
+		(
+		<foreach collection="columns" item="item" separator=",">
+			${item}
+		</foreach>
+		)
+	VALUES
+		(
+		<foreach collection="values" item="item" separator=",">
+			#{item}
+		</foreach>
+		)
+</insert>
 
 </mapper>
